@@ -214,9 +214,13 @@ EL::StatusCode JetCalibrator :: initialize ()
   ANA_CHECK( ASG_MAKE_ANA_TOOL(m_JetCalibrationTool_handle, JetCalibrationTool));
   ANA_CHECK( m_JetCalibrationTool_handle.setProperty("JetCollection",m_jetAlgo));
   if(!m_calibConfigDir.empty()){
-    ANA_CHECK( m_JetCalibrationTool_handle.setProperty("ConfigDir",m_calibConfigDir));
+    ANA_CHECK( m_JetCalibrationTool_handle.setProperty("ConfigDir", m_calibConfigDir));
   }
-  ANA_CHECK( m_JetCalibrationTool_handle.setProperty("ConfigFile",m_calibConfig));
+  ANA_CHECK( m_JetCalibrationTool_handle.setProperty("ConfigFile", m_calibConfig));
+  ANA_MSG_INFO("Jet calibration configuration file: [" << m_calibConfig << "]");
+  ANA_MSG_INFO("Jet calibration configuration file directory: [" << m_calibConfigDir << "]");
+
+
   ANA_CHECK( m_JetCalibrationTool_handle.setProperty("CalibSequence",m_calibSequence));
   if ( !m_overrideCalibArea.empty() ) {
     ANA_MSG_WARNING("Overriding jet calibration area to " << m_overrideCalibArea);
@@ -231,6 +235,22 @@ EL::StatusCode JetCalibrator :: initialize ()
     ANA_MSG_WARNING("Using modified GSCDepth property for jet calibration '" << m_calibGSCDepth << "' which will override config file value");
     ANA_CHECK( m_JetCalibrationTool_handle.setProperty("GSCDepth", m_calibGSCDepth));
   }
+  
+  ANA_MSG_INFO("Current working directory: [" << gSystem->pwd()<<"]");
+  // std::string calibrationFactorFile = "/cvmfs/atlas.cern.ch/repo/sw/database/GroupData/JetCalibTools/CalibArea-00-04-83/CalibrationFactors/PtResidual_MC20_AntiKt4EMPFlow_R22ConsolidatedApril25.root";
+  std::string calibrationFactorFile = "/cvmfs/atlas.cern.ch/repo/sw/database/GroupData/JetCalibTools/CalibArea-00-04-83/CalibrationFactors/PtResidual_MC23_AntiKt4EMPFlow_R22ConsolidatedApril25.root";
+  // Check that the file exists: 
+  if (gSystem->AccessPathName(calibrationFactorFile.c_str()) == false) {
+    ANA_MSG_INFO("Found calibration factors file: [" << calibrationFactorFile<<"]");
+  } else {
+    ANA_MSG_ERROR("Could not find calibration factors file: [" << calibrationFactorFile<<"]");
+    ANA_MSG_ERROR("Please make sure the Path to [calibrationFactorFile] is proper!");
+    return EL::StatusCode::FAILURE;
+  }
+  // ForceCalibFilePtResidual
+  ANA_CHECK( m_JetCalibrationTool_handle.setProperty("ForceCalibFilePtResidual", calibrationFactorFile.c_str()) );
+  // std::cout<< m_JetCalibrationTool_handle.
+
   // HLT jet re-calibration configuration
   if (m_recalibrateHLTJets) {
     ANA_CHECK( m_JetCalibrationTool_handle.setProperty("UseHLTEventShape", true) );
