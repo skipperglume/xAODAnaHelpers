@@ -231,6 +231,20 @@ EL::StatusCode JetCalibrator :: initialize ()
     ANA_MSG_WARNING("Using modified GSCDepth property for jet calibration '" << m_calibGSCDepth << "' which will override config file value");
     ANA_CHECK( m_JetCalibrationTool_handle.setProperty("GSCDepth", m_calibGSCDepth));
   }
+
+  ANA_MSG_INFO("Current working directory: [" << gSystem->pwd()<<"]");
+  std::string calibrationFactorFile = "/cvmfs/atlas.cern.ch/repo/sw/database/GroupData/JetCalibTools/CalibArea-00-04-82/CalibrationFactors/PtResidual_MC20_AntiKt4EMPFlow_R22ConsolidatedApril25.root";
+
+  if (gSystem->AccessPathName(calibrationFactorFile.c_str()) == false) {
+    ANA_MSG_INFO("Found calibration factors file: [" << calibrationFactorFile<<"]");
+  } else {
+    ANA_MSG_ERROR("Could not find calibration factors file: [" << calibrationFactorFile<<"]");
+    ANA_MSG_ERROR("Please make sure the Path to [calibrationFactorFile] is proper!");
+    return EL::StatusCode::FAILURE;
+  }
+  // ForceCalibFilePtResidual
+  ANA_CHECK( m_JetCalibrationTool_handle.setProperty("ForceCalibFilePtResidual", calibrationFactorFile.c_str()) );
+
   // HLT jet re-calibration configuration
   if (m_recalibrateHLTJets) {
     ANA_CHECK( m_JetCalibrationTool_handle.setProperty("UseHLTEventShape", true) );
