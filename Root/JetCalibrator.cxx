@@ -233,7 +233,7 @@ EL::StatusCode JetCalibrator :: initialize ()
   }
 
   ANA_MSG_INFO("Current working directory: [" << gSystem->pwd()<<"]");
-  std::string calibrationFactorFile = "/cvmfs/atlas.cern.ch/repo/sw/database/GroupData/JetCalibTools/CalibArea-00-04-82/CalibrationFactors/PtResidual_MC20_AntiKt4EMPFlow_R22ConsolidatedApril25.root";
+  std::string calibrationFactorFile = "/cvmfs/atlas.cern.ch/repo/sw/database/GroupData/JetCalibTools/CalibArea-00-04-83/CalibrationFactors/PtResidual_MC20_AntiKt4EMPFlow_R22ConsolidatedApril25.root";
 
   if (gSystem->AccessPathName(calibrationFactorFile.c_str()) == false) {
     ANA_MSG_INFO("Found calibration factors file: [" << calibrationFactorFile<<"]");
